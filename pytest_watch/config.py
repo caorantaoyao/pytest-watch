@@ -1,5 +1,6 @@
 from __future__ import print_function
 
+import os
 import sys
 
 import pytest
@@ -89,6 +90,12 @@ def merge_config(args, pytest_args, silent=True, verbose=False):
         return False
 
     if not config_path:
+        return True
+
+    # pytest can use pyproject.toml as its configuration file, but
+    # ConfigParser only understands INI files. pytest-watch options are an
+    # INI-only extension, so there is nothing to merge from a TOML file.
+    if os.path.splitext(config_path)[1].lower() == '.toml':
         return True
 
     config = ConfigParser()
